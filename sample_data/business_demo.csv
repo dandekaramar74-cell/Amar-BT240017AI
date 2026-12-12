@@ -1,0 +1,7 @@
+period_date,revenue,expenses,customers_count,products_sold,notes
+2026-04,300000,200000,180,520,Baseline Launch Period
+2026-05,340000,225000,215,610,Campaign Launch
+2026-06,380000,250000,250,700,Market Expansion
+2026-07,420000,275000,290,810,Enterprise Tier Added
+2026-08,460000,298000,325,930,Strong Customer Retention
+2026-09,500000,320000,360,1050,Current Active Month - User Benchmark

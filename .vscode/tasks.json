@@ -1,0 +1,32 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Start Web App",
+            "type": "shell",
+            "command": "python app.py",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Initialize Database & Seed Data",
+            "type": "shell",
+            "command": "python init_db.py",
+            "problemMatcher": []
+        },
+        {
+            "label": "Run Automated Tests",
+            "type": "shell",
+            "command": "python -m unittest discover tests -v",
+            "group": "test",
+            "problemMatcher": []
+        }
+    ]
+}

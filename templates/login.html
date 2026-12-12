@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In — AI Decision Intelligence Platform{% endblock %}
+
+{% block content %}
+<div class="min-h-[80vh] flex flex-col justify-center items-center py-8">
+    <div class="w-full max-w-md">
+        
+        <!-- Header Brand Card -->
+        <div class="text-center mb-8">
+            <div class="inline-flex w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-500 items-center justify-center shadow-xl shadow-indigo-500/30 mb-4 ring-1 ring-white/20">
+                <i data-lucide="brain-circuit" class="w-9 h-9 text-white"></i>
+            </div>
+            <h1 class="text-2xl font-bold tracking-tight text-white">NexusIntelligence</h1>
+            <p class="text-sm text-slate-400 mt-1">Enterprise Business Intelligence & Predictive ML Platform</p>
+            <div class="mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs text-indigo-400">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Waterfall SDLC Implementation</span>
+            </div>
+        </div>
+
+        <!-- Auth Card with Tabs -->
+        <div class="bg-slate-900/90 border border-slate-800/80 rounded-2xl shadow-2xl p-6 sm:p-8 backdrop-blur-xl">
+            
+            <!-- Tab Switcher -->
+            <div class="flex rounded-xl bg-slate-950 p-1 mb-6 border border-slate-800/80">
+                <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="flex-1 py-2 text-xs font-semibold rounded-lg transition-all text-white bg-indigo-600 shadow-md">
+                    Sign In
+                </button>
+                <button type="button" id="tab-register-btn" onclick="switchAuthTab('register')" class="flex-1 py-2 text-xs font-semibold rounded-lg transition-all text-slate-400 hover:text-white">
+                    Create Account
+                </button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" method="POST" action="{{ url_for('login') }}" class="space-y-4">
+                <input type="hidden" name="action" value="login">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Username or Email</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+                        <input type="text" name="identifier" id="login-identifier" required class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" placeholder="admin or admin@nexus.com">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Password</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+                        <input type="password" name="password" id="login-password" required class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" placeholder="••••••••">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full mt-2 py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white font-medium text-sm transition shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2">
+                    <span>Access Dashboard</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </form>
+
+            <!-- Registration Form (Hidden by default) -->
+            <form id="register-form" method="POST" action="{{ url_for('login') }}" class="space-y-4 hidden">
+                <input type="hidden" name="action" value="register">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Username</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+                        <input type="text" name="username" required class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" placeholder="e.g. john_ceo">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Email Address</label>
+                    <div class="relative">
+                        <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+                        <input type="email" name="email" required class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" placeholder="john@enterprise.com">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Company / Business Name</label>
+                    <div class="relative">
+                        <i data-lucide="building-2" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+                        <input type="text" name="company_name" value="Apex Innovations Ltd" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" placeholder="Your Business">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Password</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+                        <input type="password" name="password" required class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" placeholder="••••••••">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full mt-2 py-3 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-medium text-sm transition shadow-lg shadow-purple-600/30 flex items-center justify-center gap-2">
+                    <span>Create Account & Seed Benchmark</span>
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </button>
+            </form>
+
+            <!-- Quick Demo Credentials -->
+            <div class="mt-6 pt-5 border-t border-slate-800 text-center">
+                <p class="text-xs text-slate-400 mb-2">Want to jump right in? Click below to prefill demo credentials:</p>
+                <button type="button" onclick="prefillDemoUser()" class="inline-flex items-center gap-1.5 text-xs text-indigo-400 hover:text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 px-3 py-1.5 rounded-lg border border-indigo-500/20 transition">
+                    <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Prefill: <span class="font-mono text-slate-200">admin / admin123</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Waterfall Feature Summary Badge -->
+        <div class="grid grid-cols-3 gap-2 mt-6 text-center text-[11px] text-slate-400">
+            <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/60">
+                <span class="block font-semibold text-slate-200">1. Data Ingestion</span>
+                <span>Manual & CSV</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/60">
+                <span class="block font-semibold text-indigo-300">2. BI Dashboard</span>
+                <span>KPIs & Profit Margin</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/60">
+                <span class="block font-semibold text-purple-300">3. ML Forecasting</span>
+                <span>OLS & Trend Engine</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function switchAuthTab(tab) {
+        const loginBtn = document.getElementById('tab-login-btn');
+        const regBtn = document.getElementById('tab-register-btn');
+        const loginForm = document.getElementById('login-form');
+        const regForm = document.getElementById('register-form');
+
+        if (tab === 'login') {
+            loginBtn.className = "flex-1 py-2 text-xs font-semibold rounded-lg transition-all text-white bg-indigo-600 shadow-md";
+            regBtn.className = "flex-1 py-2 text-xs font-semibold rounded-lg transition-all text-slate-400 hover:text-white";
+            loginForm.classList.remove('hidden');
+            regForm.classList.add('hidden');
+        } else {
+            regBtn.className = "flex-1 py-2 text-xs font-semibold rounded-lg transition-all text-white bg-indigo-600 shadow-md";
+            loginBtn.className = "flex-1 py-2 text-xs font-semibold rounded-lg transition-all text-slate-400 hover:text-white";
+            regForm.classList.remove('hidden');
+            loginForm.classList.add('hidden');
+        }
+    }
+
+    function prefillDemoUser() {
+        switchAuthTab('login');
+        document.getElementById('login-identifier').value = 'admin';
+        document.getElementById('login-password').value = 'admin123';
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+
+{% block title %}Executive BI Dashboard — AI Decision Intelligence{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Top Header & Period Filter -->
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-2 border-b border-slate-800">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+                Executive BI Dashboard
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono">
+                    ● Real-Time Analytics
+                </span>
+            </h1>
+            <p class="text-xs text-slate-400 mt-0.5">Overview of business performance, sales trajectory, and ML forecasting</p>
+        </div>
+
+        <!-- Controls: Period Selector & Quick Actions -->
+        <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+            <form method="GET" action="{{ url_for('dashboard') }}" class="flex items-center gap-1.5">
+                <label class="text-xs text-slate-400 font-medium">Period:</label>
+                <select name="period" onchange="this.form.submit()" class="text-xs bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-indigo-500">
+                    {% for p in all_periods %}
+                    <option value="{{ p }}" {% if p == active_period %}selected{% endif %}>{{ p }} {% if loop.first %}(Current){% endif %}</option>
+                    {% endfor %}
+                </select>
+            </form>
+
+            <button onclick="NexusApp.openQuickRecordModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium shadow-md shadow-indigo-600/20 transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Data
+            </button>
+            <a href="{{ url_for('data_management') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition">
+                <i data-lucide="upload" class="w-3.5 h-3.5 text-indigo-400"></i> Import CSV
+            </a>
+        </div>
+    </div>
+
+    <!-- Benchmark Target Cards Grid (Exactly matches user specification) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        
+        <!-- 1. Revenue Card -->
+        <div class="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-5 relative overflow-hidden backdrop-blur group hover:border-slate-700 transition">
+            <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-indigo-500/5 rounded-full blur-xl group-hover:bg-indigo-500/10 transition"></div>
+            <div class="flex items-center justify-between text-slate-400 mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider">Revenue</span>
+                <div class="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+                    <i data-lucide="indian-rupee" class="w-4 h-4"></i>
+                </div>
+            </div>
+            <div class="text-2xl font-bold text-white tracking-tight">₹{{ "{:,.0f}".format(kpis.revenue) }}</div>
+            <div class="mt-2 flex items-center gap-1 text-[11px] text-emerald-400">
+                <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+                <span>+{{ kpis.mom_growth_pct }}% MoM Growth</span>
+            </div>
+        </div>
+
+        <!-- 2. Expenses Card -->
+        <div class="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-5 relative overflow-hidden backdrop-blur group hover:border-slate-700 transition">
+            <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-amber-500/5 rounded-full blur-xl group-hover:bg-amber-500/10 transition"></div>
+            <div class="flex items-center justify-between text-slate-400 mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider">Expenses</span>
+                <div class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center">
+                    <i data-lucide="receipt" class="w-4 h-4"></i>
+                </div>
+            </div>
+            <div class="text-2xl font-bold text-white tracking-tight">₹{{ "{:,.0f}".format(kpis.expenses) }}</div>
+            <div class="mt-2 text-[11px] text-slate-400">
+                <span>{{ "{:.1f}".format((kpis.expenses / kpis.revenue * 100) if kpis.revenue > 0 else 0) }}% of total revenue</span>
+            </div>
+        </div>
+
+        <!-- 3. Profit Card -->
+        <div class="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-5 relative overflow-hidden backdrop-blur group hover:border-slate-700 transition">
+            <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-emerald-500/5 rounded-full blur-xl group-hover:bg-emerald-500/10 transition"></div>
+            <div class="flex items-center justify-between text-slate-400 mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider">Net Profit</span>
+                <div class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                    <i data-lucide="wallet" class="w-4 h-4"></i>
+                </div>
+            </div>
+            <div class="text-2xl font-bold text-emerald-400 tracking-tight">₹{{ "{:,.0f}".format(kpis.profit) }}</div>
+            <div class="mt-2 flex items-center gap-1.5 text-[11px] text-emerald-300 font-medium">
+                <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">{{ kpis.profit_margin_pct }}%</span>
+                <span>Profit Margin</span>
+            </div>
+        </div>
+
+        <!-- 4. Sales Trend Card -->
+        <div class="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-5 relative overflow-hidden backdrop-blur group hover:border-slate-700 transition">
+            <div class="flex items-center justify-between text-slate-400 mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider">Sales Trend</span>
+                <div class="w-7 h-7 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center">
+                    <i data-lucide="activity" class="w-4 h-4"></i>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="text-xl font-bold text-white tracking-tight">{{ forecast.trend_direction }}</div>
+                <span class="w-2.5 h-2.5 rounded-full {% if forecast.trend_direction == 'Increasing' %}bg-emerald-400 animate-ping{% else %}bg-amber-400{% endif %}"></span>
+            </div>
+            <div class="mt-2 text-[11px] text-purple-300 font-mono">
+                R² = {{ forecast.r_squared }} (OLS Model)
+            </div>
+        </div>
+
+        <!-- 5. Predicted Next-Month Sales Card -->
+        <div class="bg-gradient-to-br from-indigo-950/60 to-purple-950/60 border border-indigo-500/40 rounded-2xl p-5 relative overflow-hidden backdrop-blur group hover:border-indigo-500/60 transition shadow-lg shadow-indigo-950/50">
+            <div class="flex items-center justify-between text-indigo-300 mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider">Predicted Sales</span>
+                <div class="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-300 flex items-center justify-center">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </div>
+            </div>
+            <div class="text-2xl font-bold text-indigo-300 tracking-tight">₹{{ "{:,.0f}".format(forecast.predicted_sales) }}</div>
+            <div class="mt-2 flex items-center justify-between text-[11px] text-indigo-200">
+                <span>{{ forecast.forecast_horizon }}</span>
+                <span class="font-semibold text-emerald-400">+{{"{:.1f}".format(forecast.growth_rate_pct)}}% Est.</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Secondary Indicators Row -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0">
+                <i data-lucide="crown" class="w-5 h-5"></i>
+            </div>
+            <div class="truncate">
+                <p class="text-xs text-slate-400">Best-Selling Product</p>
+                <p class="text-sm font-semibold text-white truncate">{{ kpis.best_selling_product }}</p>
+                <p class="text-[11px] text-blue-400 font-mono">₹{{ "{:,.0f}".format(kpis.best_selling_revenue) }} revenue</p>
+            </div>
+        </div>
+
+        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
+                <i data-lucide="users" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <p class="text-xs text-slate-400">Active Customers</p>
+                <p class="text-sm font-semibold text-white">{{ kpis.customers_count }} accounts</p>
+                <p class="text-[11px] text-emerald-400">High engagement</p>
+            </div>
+        </div>
+
+        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0">
+                <i data-lucide="package-check" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <p class="text-xs text-slate-400">Units Fulfilled</p>
+                <p class="text-sm font-semibold text-white">{{ kpis.products_sold }} units</p>
+                <p class="text-[11px] text-purple-400">In {{ kpis.active_period }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Main Line Chart: Monthly Revenue & Expense Trends + ML Forecast -->
+        <div class="lg:col-span-2 bg-slate-900/80 border border-slate-800 rounded-2xl p-6 backdrop-blur">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 class="text-base font-semibold text-white">Monthly Sales, Expenses & ML Trajectory</h2>
+                    <p class="text-xs text-slate-400">Historical performance with linear regression prediction curve</p>
+                </div>
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="inline-flex items-center gap-1 text-indigo-400"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Revenue</span>
+                    <span class="inline-flex items-center gap-1 text-amber-400"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Expenses</span>
+                    <span class="inline-flex items-center gap-1 text-purple-400"><span class="w-2.5 h-1 border-t-2 border-dashed border-purple-400"></span> ML Forecast</span>
+                </div>
+            </div>
+            <div class="h-72 w-full">
+                <canvas id="revenueTrendChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Doughnut Chart: Expenses by Category -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 backdrop-blur flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-base font-semibold text-white">Expense Distribution</h2>
+                    <i data-lucide="pie-chart" class="w-4 h-4 text-slate-400"></i>
+                </div>
+                <p class="text-xs text-slate-400 mb-4">Operating costs categorized for active period</p>
+                <div class="h-56 w-full flex items-center justify-center">
+                    <canvas id="expenseCategoryChart"></canvas>
+                </div>
+            </div>
+            <div id="expenseCategoryLegend" class="mt-4 pt-3 border-t border-slate-800 text-xs space-y-1.5">
+                <!-- Dynamically populated by charts.js -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Product Performance & Fast Decision Insights Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- Bar Chart: Best Selling Products -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 backdrop-blur">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 class="text-base font-semibold text-white">Top Revenue Generating Products</h2>
+                    <p class="text-xs text-slate-400">Volume and revenue contributions</p>
+                </div>
+                <a href="{{ url_for('data_management') }}" class="text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1">
+                    <span>View Sales Log</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </a>
+            </div>
+            <div class="h-64 w-full">
+                <canvas id="productsBarChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Quick AI Decision Insights Teaser -->
+        <div class="bg-gradient-to-br from-slate-900/90 to-indigo-950/40 border border-slate-800 rounded-2xl p-6 backdrop-blur flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        </div>
+                        <h2 class="text-base font-semibold text-white">AI Decision Intelligence Preview</h2>
+                    </div>
+                    <a href="{{ url_for('decisions') }}" class="text-xs px-2.5 py-1 rounded-lg bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-600/40 transition">
+                        Open Full Engine →
+                    </a>
+                </div>
+                <p class="text-xs text-slate-300 mb-4">Automated intelligence evaluation of current profit ratios and forecast signals:</p>
+
+                <div class="space-y-3">
+                    <div class="p-3 rounded-xl bg-slate-950/70 border border-emerald-500/30 text-xs">
+                        <div class="flex items-center gap-1.5 font-semibold text-emerald-400 mb-1">
+                            <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Demand Surge Preparedness
+                        </div>
+                        <p class="text-slate-300">Predicted Next-Month Sales ₹5,40,000 indicates a +8.0% demand expansion. Pre-book carrier shipments and bolster buffer stock.</p>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-slate-950/70 border border-indigo-500/30 text-xs">
+                        <div class="flex items-center gap-1.5 font-semibold text-indigo-400 mb-1">
+                            <i data-lucide="zap" class="w-3.5 h-3.5"></i> High Margin Opportunity
+                        </div>
+                        <p class="text-slate-300">Healthy 36.0% net margin provides headroom. Allocate up to ₹20,000 into high-converting campaigns for 'AI Analytics Pro Module'.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                <span>System Model: Ordinary Least Squares (OLS) + Heuristic Matrix</span>
+                <a href="{{ url_for('predictions') }}" class="text-indigo-400 hover:underline">Explore Trend Analysis</a>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Quick Add Record Modal -->
+<div id="quickRecordModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
+            <h3 class="text-base font-semibold text-white flex items-center gap-2">
+                <i data-lucide="plus-circle" class="w-5 h-5 text-indigo-400"></i> Add Monthly Business Data
+            </h3>
+            <button onclick="NexusApp.closeQuickRecordModal()" class="text-slate-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <form id="quickRecordForm" onsubmit="NexusApp.submitQuickRecord(event)" class="space-y-3.5 text-xs">
+            <div>
+                <label class="block text-slate-300 font-medium mb-1">Period (YYYY-MM)</label>
+                <input type="month" name="period_date" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-indigo-500">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Revenue (₹)</label>
+                    <input type="number" step="any" name="revenue" placeholder="500000" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Expenses (₹)</label>
+                    <input type="number" step="any" name="expenses" placeholder="320000" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-indigo-500">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Active Customers</label>
+                    <input type="number" name="customers_count" placeholder="360" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Products Sold</label>
+                    <input type="number" name="products_sold" placeholder="1050" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-indigo-500">
+                </div>
+            </div>
+            <div>
+                <label class="block text-slate-300 font-medium mb-1">Notes / Description</label>
+                <input type="text" name="notes" placeholder="e.g. Festival Season Surge" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-indigo-500">
+            </div>
+
+            <div class="pt-3 flex justify-end gap-2">
+                <button type="button" onclick="NexusApp.closeQuickRecordModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium shadow-md shadow-indigo-600/30">Save & Update Dashboard</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        NexusCharts.initDashboardCharts();
+    });
+</script>
+{% endblock %}

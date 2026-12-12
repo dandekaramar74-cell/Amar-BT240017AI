@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+
+{% block title %}Business Data Management — AI Decision Intelligence{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header Section -->
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-2 border-b border-slate-800">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+                Business Data Management
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-mono">
+                    Data Pipeline
+                </span>
+            </h1>
+            <p class="text-xs text-slate-400 mt-0.5">Ingest, upload CSV datasets, and inspect business records</p>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+            <button onclick="NexusApp.triggerDemoSeed()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-indigo-400"></i> Reset Benchmark Demo Data
+            </button>
+        </div>
+    </div>
+
+    <!-- Data Ingestion Actions: Manual Entry & CSV Upload Cards -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Card 1: Add New Monthly Record -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 backdrop-blur">
+            <h2 class="text-base font-semibold text-white flex items-center gap-2 mb-1">
+                <i data-lucide="calendar-plus" class="w-4 h-4 text-indigo-400"></i> New Periodic Record
+            </h2>
+            <p class="text-xs text-slate-400 mb-4">Input aggregated monthly performance</p>
+
+            <form id="recordForm" onsubmit="NexusApp.submitRecord(event)" class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Period (YYYY-MM)</label>
+                    <input type="month" name="period_date" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1">Revenue (₹)</label>
+                        <input type="number" step="any" name="revenue" placeholder="500000" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1">Expenses (₹)</label>
+                        <input type="number" step="any" name="expenses" placeholder="320000" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1">Customers</label>
+                        <input type="number" name="customers_count" placeholder="360" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1">Products Sold</label>
+                        <input type="number" name="products_sold" placeholder="1050" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Period Notes</label>
+                    <input type="text" name="notes" placeholder="e.g. Current Month Q3" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium shadow-md shadow-indigo-600/30 transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="save" class="w-3.5 h-3.5"></i> Save Business Record
+                </button>
+            </form>
+        </div>
+
+        <!-- Card 2: Record Sales / Expense Quick Form -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 backdrop-blur">
+            <h2 class="text-base font-semibold text-white flex items-center gap-2 mb-1">
+                <i data-lucide="receipt-text" class="w-4 h-4 text-emerald-400"></i> Add Detailed Sale
+            </h2>
+            <p class="text-xs text-slate-400 mb-4">Log itemized product sales</p>
+
+            <form id="saleForm" onsubmit="NexusApp.submitSale(event)" class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Date</label>
+                    <input type="date" name="date" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Product Name</label>
+                    <input type="text" name="product_name" placeholder="e.g. AI Analytics Pro Module" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1">Category</label>
+                        <input type="text" name="category" placeholder="Software" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1">Units Sold</label>
+                        <input type="number" name="units_sold" value="1" min="1" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Unit Price (₹)</label>
+                    <input type="number" step="any" name="unit_price" placeholder="25000" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium shadow-md shadow-emerald-600/30 transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="check" class="w-3.5 h-3.5"></i> Log Sale Transaction
+                </button>
+            </form>
+        </div>
+
+        <!-- Card 3: CSV File Upload Module -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 backdrop-blur flex flex-col justify-between">
+            <div>
+                <h2 class="text-base font-semibold text-white flex items-center gap-2 mb-1">
+                    <i data-lucide="file-up" class="w-4 h-4 text-purple-400"></i> CSV Dataset Ingestion
+                </h2>
+                <p class="text-xs text-slate-400 mb-4">Bulk import records or transaction history</p>
+
+                <form id="csvUploadForm" onsubmit="NexusApp.uploadCSV(event)" class="space-y-3 text-xs">
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1">Target Data Category</label>
+                        <select name="data_type" id="csv-data-type" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-indigo-500">
+                            <option value="business_records">Monthly Business Records (Period, Revenue, Expenses)</option>
+                            <option value="sales">Sales Transactions (Date, Product, Price, Units)</option>
+                            <option value="expenses">Operating Expenses (Date, Category, Amount)</option>
+                        </select>
+                    </div>
+
+                    <!-- File Dropzone -->
+                    <div class="border-2 border-dashed border-slate-700 hover:border-indigo-500 rounded-xl p-6 text-center cursor-pointer transition bg-slate-950/40 relative">
+                        <input type="file" name="file" id="csvFileInput" accept=".csv,.txt" required class="absolute inset-0 opacity-0 cursor-pointer w-full h-full">
+                        <i data-lucide="upload-cloud" class="w-8 h-8 text-indigo-400 mx-auto mb-2"></i>
+                        <p class="text-xs font-medium text-slate-200" id="fileChosenLabel">Drop CSV file here or click to browse</p>
+                        <p class="text-[11px] text-slate-500 mt-1">Supports UTF-8 CSV with header row</p>
+                    </div>
+
+                    <button type="submit" id="csvUploadBtn" class="w-full py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-medium shadow-md shadow-purple-600/30 transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="upload" class="w-3.5 h-3.5"></i> Parse & Ingest CSV
+                    </button>
+                </form>
+            </div>
+
+            <!-- Pre-made Template Helper -->
+            <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+                <span>Demo file available:</span>
+                <span class="font-mono text-indigo-400">sample_data/business_demo.csv</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Data Tables Section (Tabbed View) -->
+    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 backdrop-blur">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+            <div>
+                <h2 class="text-lg font-bold text-white">Stored Business Data Records</h2>
+                <p class="text-xs text-slate-400">Query, verify and manage raw recorded entries</p>
+            </div>
+
+            <!-- Table Tab Switchers -->
+            <div class="flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-xs">
+                <button onclick="switchTableTab('records')" id="btn-tab-records" class="px-3 py-1.5 font-medium rounded-lg bg-indigo-600 text-white transition">
+                    Monthly Records ({{ records|length }})
+                </button>
+                <button onclick="switchTableTab('sales')" id="btn-tab-sales" class="px-3 py-1.5 font-medium rounded-lg text-slate-400 hover:text-white transition">
+                    Sales ({{ sales|length }})
+                </button>
+                <button onclick="switchTableTab('expenses')" id="btn-tab-expenses" class="px-3 py-1.5 font-medium rounded-lg text-slate-400 hover:text-white transition">
+                    Expenses ({{ expenses|length }})
+                </button>
+            </div>
+        </div>
+
+        <!-- Table 1: Monthly Business Records -->
+        <div id="table-records-container" class="overflow-x-auto mt-4">
+            <table class="w-full text-left text-xs text-slate-300">
+                <thead class="text-[11px] uppercase tracking-wider text-slate-400 bg-slate-950/60 border-b border-slate-800">
+                    <tr>
+                        <th class="py-3 px-4">Period</th>
+                        <th class="py-3 px-4">Revenue (₹)</th>
+                        <th class="py-3 px-4">Expenses (₹)</th>
+                        <th class="py-3 px-4">Net Profit (₹)</th>
+                        <th class="py-3 px-4">Margin %</th>
+                        <th class="py-3 px-4">Customers</th>
+                        <th class="py-3 px-4">Products</th>
+                        <th class="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/60">
+                    {% for r in records %}
+                    <tr class="hover:bg-slate-800/40 transition">
+                        <td class="py-3 px-4 font-mono font-medium text-white">{{ r.period_date }}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-100">₹{{ "{:,.0f}".format(r.revenue) }}</td>
+                        <td class="py-3 px-4 text-amber-300">₹{{ "{:,.0f}".format(r.expenses) }}</td>
+                        <td class="py-3 px-4 font-semibold text-emerald-400">₹{{ "{:,.0f}".format(r.profit) }}</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] {% if r.profit > 0 %}bg-emerald-500/10 text-emerald-400 border border-emerald-500/20{% else %}bg-rose-500/10 text-rose-400 border border-rose-500/20{% endif %}">
+                                {{ "{:.1f}".format((r.profit / r.revenue * 100) if r.revenue > 0 else 0) }}%
+                            </span>
+                        </td>
+                        <td class="py-3 px-4">{{ r.customers_count }}</td>
+                        <td class="py-3 px-4">{{ r.products_sold }}</td>
+                        <td class="py-3 px-4 text-right">
+                            <button onclick="NexusApp.deleteEntity('record', {{ r.id }})" class="p-1 rounded text-slate-500 hover:text-rose-400 transition" title="Delete Record">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-8 text-slate-500">No monthly records found. Click 'Seed Benchmark Demo Data' to populate.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Table 2: Sales Transactions (Hidden by default) -->
+        <div id="table-sales-container" class="overflow-x-auto mt-4 hidden">
+            <table class="w-full text-left text-xs text-slate-300">
+                <thead class="text-[11px] uppercase tracking-wider text-slate-400 bg-slate-950/60 border-b border-slate-800">
+                    <tr>
+                        <th class="py-3 px-4">Date</th>
+                        <th class="py-3 px-4">Product Name</th>
+                        <th class="py-3 px-4">Category</th>
+                        <th class="py-3 px-4">Units</th>
+                        <th class="py-3 px-4">Unit Price (₹)</th>
+                        <th class="py-3 px-4">Total Amount (₹)</th>
+                        <th class="py-3 px-4">Customer ID</th>
+                        <th class="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/60">
+                    {% for s in sales %}
+                    <tr class="hover:bg-slate-800/40 transition">
+                        <td class="py-3 px-4 font-mono">{{ s.date }}</td>
+                        <td class="py-3 px-4 font-medium text-white">{{ s.product_name }}</td>
+                        <td class="py-3 px-4 text-slate-400">{{ s.category }}</td>
+                        <td class="py-3 px-4 font-mono">{{ s.units_sold }}</td>
+                        <td class="py-3 px-4 font-mono">₹{{ "{:,.0f}".format(s.unit_price) }}</td>
+                        <td class="py-3 px-4 font-semibold text-emerald-400 font-mono">₹{{ "{:,.0f}".format(s.total_amount) }}</td>
+                        <td class="py-3 px-4 font-mono text-slate-400">{{ s.customer_id or '-' }}</td>
+                        <td class="py-3 px-4 text-right">
+                            <button onclick="NexusApp.deleteEntity('sale', {{ s.id }})" class="p-1 rounded text-slate-500 hover:text-rose-400 transition" title="Delete Sale">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-8 text-slate-500">No individual sales recorded yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Table 3: Expenses (Hidden by default) -->
+        <div id="table-expenses-container" class="overflow-x-auto mt-4 hidden">
+            <table class="w-full text-left text-xs text-slate-300">
+                <thead class="text-[11px] uppercase tracking-wider text-slate-400 bg-slate-950/60 border-b border-slate-800">
+                    <tr>
+                        <th class="py-3 px-4">Date</th>
+                        <th class="py-3 px-4">Category</th>
+                        <th class="py-3 px-4">Amount (₹)</th>
+                        <th class="py-3 px-4">Description / Notes</th>
+                        <th class="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/60">
+                    {% for e in expenses %}
+                    <tr class="hover:bg-slate-800/40 transition">
+                        <td class="py-3 px-4 font-mono">{{ e.date }}</td>
+                        <td class="py-3 px-4 font-semibold text-white">
+                            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">{{ e.category }}</span>
+                        </td>
+                        <td class="py-3 px-4 font-semibold text-amber-300 font-mono">₹{{ "{:,.0f}".format(e.amount) }}</td>
+                        <td class="py-3 px-4 text-slate-400">{{ e.description or '-' }}</td>
+                        <td class="py-3 px-4 text-right">
+                            <button onclick="NexusApp.deleteEntity('expense', {{ e.id }})" class="p-1 rounded text-slate-500 hover:text-rose-400 transition" title="Delete Expense">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-8 text-slate-500">No expense line-items recorded yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function switchTableTab(tab) {
+        const containers = {
+            'records': document.getElementById('table-records-container'),
+            'sales': document.getElementById('table-sales-container'),
+            'expenses': document.getElementById('table-expenses-container')
+        };
+        const buttons = {
+            'records': document.getElementById('btn-tab-records'),
+            'sales': document.getElementById('btn-tab-sales'),
+            'expenses': document.getElementById('btn-tab-expenses')
+        };
+
+        for (const [key, container] of Object.entries(containers)) {
+            if (key === tab) {
+                container.classList.remove('hidden');
+                buttons[key].className = "px-3 py-1.5 font-medium rounded-lg bg-indigo-600 text-white transition";
+            } else {
+                container.classList.add('hidden');
+                buttons[key].className = "px-3 py-1.5 font-medium rounded-lg text-slate-400 hover:text-white transition";
+            }
+        }
+    }
+
+    // Update file upload input label dynamically
+    document.getElementById('csvFileInput').addEventListener('change', function(e) {
+        if (this.files && this.files.length > 0) {
+            document.getElementById('fileChosenLabel').textContent = this.files[0].name;
+        }
+    });
+</script>
+{% endblock %}

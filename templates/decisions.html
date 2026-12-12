@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+
+{% block title %}AI Decision Intelligence & What-If Simulator — AI Decision Intelligence{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header Section -->
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-2 border-b border-slate-800">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+                AI Decision Support & Simulation Engine
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono">
+                    Decision Intelligence
+                </span>
+            </h1>
+            <p class="text-xs text-slate-400 mt-0.5">Synthesizing BI indicators, predictive models, and scenario simulations into strategic directives</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-400">Model:</span>
+            <span class="text-xs font-mono text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-lg border border-indigo-500/20">
+                Rule Heuristic + Predictive Inference
+            </span>
+        </div>
+    </div>
+
+    <!-- Business Health Composite Overview Card -->
+    <div class="bg-gradient-to-r from-slate-900 via-indigo-950/30 to-slate-900 border border-slate-800 rounded-2xl p-6 backdrop-blur shadow-xl">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-5">
+                <div class="w-20 h-20 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex flex-col items-center justify-center shrink-0 shadow-inner">
+                    <span class="text-2xl font-black text-indigo-300">{{ report.health_score }}</span>
+                    <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">/ 100</span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-lg font-bold text-white">Business Health Score: {{ report.health_status }}</h2>
+                        <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            Optimal Momentum
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-300 mt-1 max-w-2xl">
+                        Calculated from active profit margin ({{ report.kpis.profit_margin_pct }}%), operating cost ratio, customer growth velocity, and an increasing ML sales trajectory towards ₹{{ "{:,.0f}".format(report.forecast.predicted_sales) }}.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4 border-t md:border-t-0 md:border-l border-slate-800 pt-4 md:pt-0 md:pl-6 w-full md:w-auto justify-between md:justify-start">
+                <div class="text-center">
+                    <p class="text-[11px] text-slate-400 uppercase font-medium">Net Profit</p>
+                    <p class="text-base font-bold text-emerald-400 font-mono">₹{{ "{:,.0f}".format(report.kpis.profit) }}</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-[11px] text-slate-400 uppercase font-medium">Next Target</p>
+                    <p class="text-base font-bold text-indigo-300 font-mono">₹{{ "{:,.0f}".format(report.forecast.predicted_sales) }}</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-[11px] text-slate-400 uppercase font-medium">Trajectory</p>
+                    <p class="text-base font-bold text-purple-400">{{ report.forecast.trend_direction }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Business Alerts & Strategic Action Items Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Active Business Intelligence Alerts -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 backdrop-blur flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                        <i data-lucide="bell-ring" class="w-4 h-4 text-indigo-400"></i> Proactive Business Alerts
+                    </h2>
+                    <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">{{ report.alerts|length }} Active</span>
+                </div>
+                <p class="text-xs text-slate-400 mb-4">Real-time alerts triggered by threshold algorithms and ML signals</p>
+
+                <div class="space-y-3">
+                    {% for a in report.alerts %}
+                    <div class="p-4 rounded-xl border text-xs transition {% if a.type == 'warning' %}bg-amber-950/20 border-amber-500/40{% elif a.type == 'success' %}bg-emerald-950/20 border-emerald-500/40{% else %}bg-indigo-950/20 border-indigo-500/40{% endif %}">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="font-bold text-white text-sm">{{ a.title }}</span>
+                            <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-slate-900/80 {% if a.severity == 'high' %}text-rose-400 border border-rose-500/30{% elif a.severity == 'medium' %}text-amber-400 border border-amber-500/30{% else %}text-emerald-400 border border-emerald-500/30{% endif %}">
+                                {{ a.severity }} severity
+                            </span>
+                        </div>
+                        <p class="text-slate-300 leading-relaxed">{{ a.message }}</p>
+                        {% if a.recommendation %}
+                        <div class="mt-2.5 pt-2 border-t border-slate-800/80 flex items-start gap-1.5 text-indigo-300 font-medium">
+                            <i data-lucide="arrow-right-circle" class="w-3.5 h-3.5 shrink-0 mt-0.5 text-indigo-400"></i>
+                            <span>{{ a.recommendation }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-500">
+                Continuous monitor: Margins < 20%, Expenses > 70% of revenue, and sudden demand inflections.
+            </div>
+        </div>
+
+        <!-- Prioritized Strategic Recommendations -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 backdrop-blur flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                        <i data-lucide="target" class="w-4 h-4 text-emerald-400"></i> Strategic Recommendations
+                    </h2>
+                    <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">Actionable</span>
+                </div>
+                <p class="text-xs text-slate-400 mb-4">Data-driven business decisions designed to maximize net profit</p>
+
+                <div class="space-y-3">
+                    {% for rec in report.recommendations %}
+                    <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 hover:border-slate-700 transition text-xs space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-indigo-400 font-semibold uppercase tracking-wider text-[10px]">{{ rec.category }}</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold {% if rec.priority == 'High' %}bg-rose-500/10 text-rose-400 border border-rose-500/20{% else %}bg-amber-500/10 text-amber-400 border border-amber-500/20{% endif %}">
+                                {{ rec.priority }} Priority
+                            </span>
+                        </div>
+                        <h3 class="font-bold text-white text-sm">{{ rec.title }}</h3>
+                        <p class="text-slate-300 leading-relaxed">{{ rec.action }}</p>
+                        <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-slate-400">
+                            <span>Projected Impact:</span>
+                            <span class="text-emerald-400 font-semibold">{{ rec.potential_impact }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-500 flex items-center justify-between">
+                <span>Recommendations updated dynamically upon new data ingest</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Interactive "What-If" Sensitivity Simulator -->
+    <div class="bg-slate-900/90 border border-indigo-500/30 rounded-2xl p-6 backdrop-blur shadow-2xl">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+            <div>
+                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="sliders" class="w-5 h-5 text-indigo-400"></i> Interactive "What-If" Scenario Simulator
+                </h2>
+                <p class="text-xs text-slate-400 mt-0.5">Adjust business variables in real-time to preview financial outcomes, margin shifts, and net profit impact</p>
+            </div>
+            <button onclick="WhatIfSimulator.resetSliders()" class="text-xs text-slate-400 hover:text-white px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 transition">
+                Reset Sliders
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-6">
+            
+            <!-- Sliders Panel -->
+            <div class="space-y-6">
+                <!-- Slider 1: Sales Volume -->
+                <div>
+                    <div class="flex items-center justify-between text-xs mb-2">
+                        <label class="font-medium text-slate-200">Sales Volume Adjustment</label>
+                        <span id="label-volume" class="font-mono font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">0%</span>
+                    </div>
+                    <input type="range" id="slider-volume" min="-50" max="50" value="0" step="5" oninput="WhatIfSimulator.onSliderChange()" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500">
+                    <div class="flex justify-between text-[10px] text-slate-500 mt-1 font-mono">
+                        <span>-50% (Slump)</span>
+                        <span>Baseline (0%)</span>
+                        <span>+50% (Surge)</span>
+                    </div>
+                </div>
+
+                <!-- Slider 2: Product Pricing -->
+                <div>
+                    <div class="flex items-center justify-between text-xs mb-2">
+                        <label class="font-medium text-slate-200">Pricing / Rate Adjustment</label>
+                        <span id="label-price" class="font-mono font-bold text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded border border-purple-500/20">0%</span>
+                    </div>
+                    <input type="range" id="slider-price" min="-30" max="30" value="0" step="2" oninput="WhatIfSimulator.onSliderChange()" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-purple-500">
+                    <div class="flex justify-between text-[10px] text-slate-500 mt-1 font-mono">
+                        <span>-30% Discount</span>
+                        <span>Current Price</span>
+                        <span>+30% Premium</span>
+                    </div>
+                </div>
+
+                <!-- Slider 3: Operating Expenses -->
+                <div>
+                    <div class="flex items-center justify-between text-xs mb-2">
+                        <label class="font-medium text-slate-200">Operating Cost Reduction / Increase</label>
+                        <span id="label-expense" class="font-mono font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">0%</span>
+                    </div>
+                    <input type="range" id="slider-expense" min="-30" max="30" value="0" step="2" oninput="WhatIfSimulator.onSliderChange()" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-500">
+                    <div class="flex justify-between text-[10px] text-slate-500 mt-1 font-mono">
+                        <span>-30% Cut Overhead</span>
+                        <span>Current Burn</span>
+                        <span>+30% Expansion</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simulation Results Output Dashboard -->
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-5 flex flex-col justify-between">
+                <div>
+                    <h3 class="text-xs uppercase font-semibold text-slate-400 tracking-wider mb-4">Projected Financial Outcomes</h3>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+                            <span class="text-[11px] text-slate-400 block">Simulated Revenue</span>
+                            <span id="sim-revenue" class="text-xl font-bold text-white font-mono">₹5,00,000</span>
+                        </div>
+                        <div class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+                            <span class="text-[11px] text-slate-400 block">Simulated Expenses</span>
+                            <span id="sim-expenses" class="text-xl font-bold text-amber-300 font-mono">₹3,20,000</span>
+                        </div>
+                        <div class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+                            <span class="text-[11px] text-slate-400 block">Simulated Net Profit</span>
+                            <span id="sim-profit" class="text-xl font-bold text-emerald-400 font-mono">₹1,80,000</span>
+                        </div>
+                        <div class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+                            <span class="text-[11px] text-slate-400 block">Simulated Margin</span>
+                            <span id="sim-margin" class="text-xl font-bold text-indigo-300 font-mono">36.0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Delta Callout -->
+                    <div class="mt-4 p-3 rounded-lg bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+                        <span class="text-xs text-slate-300">Net Profit Variance vs. Current:</span>
+                        <span id="sim-delta" class="text-sm font-bold font-mono text-slate-300">₹0 (0%)</span>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400">
+                    Simulates non-linear cost scaling (40% variable expenses / 60% fixed operational baseline).
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/whatif.js') }}"></script>
+{% endblock %}

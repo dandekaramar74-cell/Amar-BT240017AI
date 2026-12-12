@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Decision Intelligence Platform{% endblock %}</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
+</head>
+<body class="h-full flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 border-b border-slate-800 bg-slate-900/80 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+            <!-- Brand Logo -->
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-500 flex items-center justify-center shadow-lg shadow-indigo-500/25 ring-1 ring-white/20">
+                    <i data-lucide="brain-circuit" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <a href="{{ url_for('dashboard') }}" class="font-bold text-lg text-white tracking-tight flex items-center gap-2">
+                        NexusIntelligence <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-mono">v1.0 ML</span>
+                    </a>
+                    <p class="text-xs text-slate-400 hidden sm:block">AI-Powered Business Decision Platform</p>
+                </div>
+            </div>
+
+            {% if current_user %}
+            <!-- Navigation Links -->
+            <nav class="hidden md:flex items-center space-x-1">
+                <a href="{{ url_for('dashboard') }}" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 {% if request.endpoint == 'dashboard' %}bg-indigo-600/20 text-indigo-400 border border-indigo-500/30{% else %}text-slate-300 hover:text-white hover:bg-slate-800/60{% endif %}">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+                </a>
+                <a href="{{ url_for('data_management') }}" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 {% if request.endpoint == 'data_management' %}bg-indigo-600/20 text-indigo-400 border border-indigo-500/30{% else %}text-slate-300 hover:text-white hover:bg-slate-800/60{% endif %}">
+                    <i data-lucide="database" class="w-4 h-4"></i> Data Management
+                </a>
+                <a href="{{ url_for('predictions') }}" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 {% if request.endpoint == 'predictions' %}bg-indigo-600/20 text-indigo-400 border border-indigo-500/30{% else %}text-slate-300 hover:text-white hover:bg-slate-800/60{% endif %}">
+                    <i data-lucide="trending-up" class="w-4 h-4"></i> ML Forecast
+                </a>
+                <a href="{{ url_for('decisions') }}" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 {% if request.endpoint == 'decisions' %}bg-indigo-600/20 text-indigo-400 border border-indigo-500/30{% else %}text-slate-300 hover:text-white hover:bg-slate-800/60{% endif %}">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i> Decision Support
+                </a>
+            </nav>
+
+            <!-- User Menu & Actions -->
+            <div class="flex items-center space-x-3">
+                <button onclick="NexusApp.triggerDemoSeed()" title="Re-seed demo business benchmark data" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-indigo-400"></i> Seed Demo Data
+                </button>
+                <div class="flex items-center gap-2 pl-2 border-l border-slate-800">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-xs font-semibold text-slate-200">{{ current_user.username }}</p>
+                        <p class="text-[11px] text-slate-400 font-mono">{{ current_user.company_name }}</p>
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-indigo-600/30 text-indigo-300 flex items-center justify-center font-bold text-xs border border-indigo-500/40">
+                        {{ current_user.username[:2].upper() }}
+                    </div>
+                    <a href="{{ url_for('logout') }}" title="Logout" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Flash Notifications Container -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 w-full">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="flex items-center justify-between p-4 mb-3 rounded-xl border text-sm transition-all {% if category == 'success' %}bg-emerald-950/40 border-emerald-500/40 text-emerald-300{% elif category == 'danger' %}bg-rose-950/40 border-rose-500/40 text-rose-300{% elif category == 'warning' %}bg-amber-950/40 border-amber-500/40 text-amber-300{% else %}bg-indigo-950/40 border-indigo-500/40 text-indigo-300{% endif %}">
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
+                        <span>{{ message }}</span>
+                    </div>
+                    <button onclick="this.parentElement.remove()" class="text-current opacity-70 hover:opacity-100">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-900 bg-slate-950 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p>© 2026 NexusIntelligence Platform — Waterfall SDLC Engineered</p>
+            <div class="flex items-center space-x-6 text-slate-400">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> ML Model Active</span>
+                <span>SQLite DB Connected</span>
+                <span>Currency: ₹ (INR)</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Global Scripts -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
